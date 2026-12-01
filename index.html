@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Treatment Center UCC Pipeline</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: plain working tool for a deal team, like an audit report
+   IDEA: a lender-lien ledger — each facility a line, its liens itemized beneath
+   PICTURE: the pipeline table itself, with the hot count on a yellow slab
+   COLOUR and TYPE: white, ink #101418, one warm-yellow slab, slate; Manrope
+   LAYOUT: figures first, filters, ledger table, detail sheet, method notes */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101418);--ink:light-dark(#101418,#eef1f4);--mute:light-dark(#5b6670,#9aa6b2);--line:light-dark(#e3e7eb,#2a3138);--soft:light-dark(#f4f6f8,#182027);--y:#ffd84a;--yink:#101418;--hot:light-dark(#b42318,#ff8a7a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(30px,4.4vw,46px);line-height:1.05;margin:0 0 12px;font-weight:800;text-wrap:balance;letter-spacing:-.01em}
+h2{font-size:24px;line-height:1.15;margin:0 0 12px;font-weight:800}
+h3{font-size:17px;margin:22px 0 8px;font-weight:700}
+.lede{max-width:68ch;color:var(--mute);margin:0}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:0;margin-top:28px;border-top:2px solid var(--ink)}
+.fig1{padding:16px 18px 18px 0;border-right:1px solid var(--line)}
+.fig1:last-child{border-right:0}
+.fig1 b{display:block;font-size:clamp(36px,5vw,52px);line-height:1;font-weight:800;font-variant-numeric:tabular-nums}
+.fig1 span{display:block;font-size:14px;color:var(--mute);margin-top:6px}
+.fig1.key{background:var(--y);color:var(--yink);padding-left:18px}
+.fig1.key span{color:#3a3a2a}
+.status{margin-top:14px;font-size:14px;color:var(--mute)}
+.status i{font-style:normal;color:var(--ink);font-weight:600}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-top:0}
+input,select,textarea,button{font:inherit;font-size:16px;color:inherit}
+input[type=search],select,input[type=text],input[type=date],textarea{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px;min-height:44px}
+input[type=search]{flex:1 1 240px}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:var(--bg);padding:10px 14px;min-height:44px;cursor:pointer;font-weight:600}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+label.chk{display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer}
+label.chk input{width:20px;height:20px}
+:focus-visible{outline:3px solid #0a5cff;outline-offset:2px}
+.count{font-size:14px;color:var(--mute);margin:14px 0 6px}
+table{width:100%;border-collapse:collapse}
+th{font-size:13px;color:var(--mute);font-weight:600;text-align:left;padding:8px 10px;border-bottom:2px solid var(--ink);white-space:nowrap}
+td{padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+tbody tr.row{cursor:pointer}
+tbody tr.row:hover{background:var(--soft)}
+td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.nm{font-weight:700}
+.sub{font-size:13px;color:var(--mute)}
+.ph{white-space:nowrap}
+.sig{display:inline-block;font-size:13px;font-weight:700;padding:3px 9px;border-radius:99px;white-space:nowrap;border:1px solid transparent}
+.s-Hot{background:var(--y);color:var(--yink)}
+.s-Warm{border-color:#d9a400;color:light-dark(#7a5a00,#ffd84a)}
+.s-Cool{background:var(--soft);color:var(--mute)}
+.s-None{color:var(--mute);border-color:var(--line)}
+.s-Not{color:var(--mute);border:1px dashed var(--line)}
+.stg{font-size:13px;font-weight:600}
+.more{margin:16px 0;min-height:44px;padding:10px 18px;border:1px solid var(--ink);background:var(--bg);border-radius:8px;cursor:pointer;font-weight:700}
+.empty{padding:28px 0;color:var(--mute)}
+#sheet{position:fixed;inset:0;background:rgba(16,20,24,.45);display:none;z-index:10}
+#sheet.open{display:block}
+#panel{position:absolute;right:0;top:0;bottom:0;width:min(760px,100%);background:var(--bg);overflow-y:auto;padding:24px max(4vw,18px) 48px;box-shadow:-8px 0 30px rgba(0,0,0,.2)}
+.x{float:right;min-width:44px;min-height:44px;border:1px solid var(--line);background:var(--bg);border-radius:8px;cursor:pointer;font-size:20px}
+.kv{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mute);margin:6px 0 4px}
+.sites{list-style:none;padding:0;margin:0}
+.sites li{padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
+.ftab td,.ftab th{font-size:14px;padding:8px 8px}
+.tag{font-size:12px;font-weight:700;padding:2px 7px;border-radius:5px;background:var(--soft);white-space:nowrap}
+.t-mca{background:var(--y);color:var(--yink)}
+.t-agent{background:light-dark(#fff3c4,#3a3315)}
+.verify{color:var(--hot);font-weight:700;font-size:12px;white-space:nowrap}
+.crm{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;background:var(--soft);padding:16px;border-radius:10px}
+.crm label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;color:var(--mute)}
+.crm .full{grid-column:1/-1}
+textarea{min-height:110px;resize:vertical}
+.save{min-height:44px;padding:10px 20px;border:0;background:var(--ink);color:var(--bg);border-radius:8px;font-weight:700;cursor:pointer}
+.save:disabled{opacity:.5;cursor:default}
+.msg{font-size:14px;color:var(--mute);margin-left:10px}
+.notes{columns:2 320px;column-gap:40px}
+.notes p,.notes li{font-size:15px;break-inside:avoid}
+.notes ul{padding-left:18px;margin-top:4px}
+a{color:inherit;text-underline-offset:3px}
+.scroll{overflow-x:auto}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}.stack tr.row{border-bottom:1px solid var(--line)}.fig1{border-right:0;border-bottom:1px solid var(--line)}}
+@media (prefers-reduced-motion:no-preference){#panel{animation:sl .18s ease-out}@keyframes sl{from{transform:translateX(24px);opacity:.6}}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<section class="band"><div class="wrap">
+  <h1 id="title">Treatment centers with UCC filings</h1>
+  <p class="lede" id="lede">Addiction and mental health facilities in Kentucky, Indiana and Ohio, matched against state UCC lien records. Facilities with cash-advance lenders on file are flagged first.</p>
+  <div class="figs">
+    <div class="fig1 key"><b id="fHot">–</b><span>Hot targets: 2+ cash-advance filings or lenders</span></div>
+    <div class="fig1"><b id="fWarm">–</b><span>Warm targets: one cash-advance or fintech filing</span></div>
+    <div class="fig1"><b id="fAny">–</b><span>Targets with any UCC filing</span></div>
+    <div class="fig1"><b id="fAll">–</b><span>Facility operators tracked</span></div>
+  </div>
+  <p class="status">UCC search: <i>Kentucky done</i> (searched Nov 30, 2026) · Indiana and Ohio pending. "Targets" means for-profit and not a hospital or VA site.</p>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <div class="controls">
+    <input type="search" id="q" placeholder="Search facility, city or lender" aria-label="Search">
+    <div class="seg" role="group" aria-label="State" id="states">
+      <button data-s="" aria-pressed="true">All</button><button data-s="KY" aria-pressed="false">KY</button><button data-s="IN" aria-pressed="false">IN</button><button data-s="OH" aria-pressed="false">OH</button>
+    </div>
+    <select id="sig" aria-label="Signal">
+      <option value="">All signals</option><option>Hot</option><option>Warm</option><option>Cool</option><option>None found</option><option>Not searched yet</option>
+    </select>
+    <select id="stage" aria-label="Stage"><option value="">All stages</option></select>
+    <label class="chk"><input type="checkbox" id="tgt" checked> Targets only</label>
+  </div>
+  <div class="controls" style="margin-top:10px">
+    <button class="more" id="exp" type="button" style="margin:0">Download notes (CSV)</button>
+    <button class="more" id="bak" type="button" style="margin:0">Save backup</button>
+    <label class="more" style="margin:0;display:inline-flex;align-items:center">Load backup<input type="file" id="imp" accept=".json,application/json" hidden></label>
+    <span class="msg" id="expmsg">Notes save in this browser only. Use Save backup / Load backup to move them to another computer or share them.</span>
+  </div>
+  <p class="count" id="count">Loading facilities…</p>
+  <div id="tablewrap"></div>
+  <button class="more" id="more" hidden>Show more</button>
+</div></section>
+
+<section class="band" style="background:var(--soft)"><div class="wrap">
+  <h2>How to read this</h2>
+  <div class="notes">
+    <p><b>Signals</b></p>
+    <ul>
+      <li><b>Hot</b>: two or more cash-advance (MCA) filings in the last 24 months, or two or more different MCA lenders with active filings. Often a sign of "stacked" advances.</li>
+      <li><b>Warm</b>: an active MCA filing, or a recent filing by a filing agent (CT Corporation, CSC, vState "as representative"), which fintech and MCA lenders often use to file anonymously.</li>
+      <li><b>Cool</b>: UCC filings exist, but only from banks, equipment lessors, suppliers or the SBA. Normal borrowing.</li>
+      <li><b>None found</b>: no matching filing under the names we searched. The legal name may differ from the facility's public name.</li>
+    </ul>
+    <p><b>Lender types</b> are assigned from the secured party's name. Pharmacy wholesalers (McKesson, AmerisourceBergen, Cardinal) and copier or equipment lessors file UCCs routinely and are not distress signals.</p>
+    <p><b>Check before calling.</b> Filings are matched by name. A filing marked <span class="verify">verify</span> matched only part of the facility name and may belong to a different company. Open the filing on the state site to confirm the debtor's address.</p>
+    <p><b>Your notes</b> are kept in this browser only. They are not sent anywhere and nobody else sees them. To hand notes to someone, click Save backup and send them the file; they click Load backup (newer edits win).</p>
+    <p><b>Sources:</b> facility list from SAMHSA's FindTreatment.gov directory; Kentucky filings from the Kentucky Secretary of State's free UCC index search (<a href="https://web.sos.ky.gov/ftucc/search.aspx">web.sos.ky.gov</a>). A UCC filing shows a secured debt, not its amount or whether it's in default.</p>
+  </div>
+</div></section>
+
+<div id="sheet" aria-hidden="true"><div id="panel" role="dialog" aria-modal="true" aria-labelledby="dTitle"></div></div>
+
+<script>
+{
+const STAGES=['New','Researching','Called – no answer','Left message','Spoke to owner','Interested','Not interested','Under LOI','Closed','Do not call'];
+const TYPE={mca:'MCA / alt lender',agent:'Filing agent',bank:'Bank',gov:'SBA / gov',supplier:'Supplier',equip:'Equipment',private:'Private credit',other:'Other',unknown:'Not shown'};
+const RANK={'Hot':0,'Warm':1,'Cool':2,'None found':3,'Not searched yet':4};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const KEY='ucc-pipeline-crm-v1';let DATA=[],CRM={},store=true,state='',shown=100,openId=null;
+const sel=$('stage');STAGES.forEach(s=>{const o=document.createElement('option');o.textContent=s;sel.appendChild(o)});
+const sigCls=s=>'sig s-'+s.split(' ')[0];
+function stageOf(id){return (CRM[id]&&CRM[id].stage)||'New'}
+function filtered(){
+  const q=$('q').value.trim().toLowerCase(),sg=$('sig').value,st=$('stage').value,tg=$('tgt').checked;
+  return DATA.filter(r=>(!state||r.state===state)&&(!sg||r.signal===sg)&&(!tg||r.target)&&(!st||stageOf(r.id)===st)&&(!q||r._q.includes(q)))
+   .sort((a,b)=>RANK[a.signal]-RANK[b.signal]||(b.mcaRecent||0)-(a.mcaRecent||0)||(b.filings.length-a.filings.length)||a.name.localeCompare(b.name));
+}
+function figs(){
+  const t=DATA.filter(r=>r.target);
+  $('fHot').textContent=t.filter(r=>r.signal==='Hot').length;
+  $('fWarm').textContent=t.filter(r=>r.signal==='Warm').length;
+  $('fAny').textContent=t.filter(r=>r.filings.length).length;
+  $('fAll').textContent=DATA.length.toLocaleString();
+}
+function render(){
+  const rows=filtered();
+  $('count').textContent=rows.length.toLocaleString()+' operator'+(rows.length===1?'':'s')+' match';
+  if(!rows.length){$('tablewrap').innerHTML='<p class="empty">No facilities match these filters.</p>';$('more').hidden=true;return}
+  const body=rows.slice(0,shown).map(r=>{
+    const s=r.sites[0]||{};const cities=[...new Set(r.sites.map(x=>x.city))];
+    const m=r.ucc==='searched'?`${r.mcaRecent||0} / ${r.mcaCount||0}`:'';
+    return `<tr class="row" data-id="${esc(r.id)}" tabindex="0"><td><div class="nm">${esc(r.name)}</div><div class="sub">${esc(cities.slice(0,3).join(', '))}${cities.length>3?' +'+(cities.length-3):''} · ${r.sites.length} site${r.sites.length>1?'s':''} · ${esc(r.ownType)}</div></td><td>${esc(r.state)}</td><td><span class="${sigCls(r.signal)}">${esc(r.signal)}</span></td><td class="num">${m}</td><td class="num">${esc(r.lastFiling||'')}</td><td class="stg">${esc(stageOf(r.id))}</td><td class="ph">${esc(s.phone||'')}</td></tr>`}).join('');
+  $('tablewrap').innerHTML=`<table class="stack"><thead><tr><th>Facility</th><th>State</th><th>Signal</th><th style="text-align:right">MCA 2 yr / all</th><th style="text-align:right">Last UCC</th><th>Stage</th><th>Phone</th></tr></thead><tbody>${body}</tbody></table>`;
+  $('more').hidden=rows.length<=shown;
+}
+function detail(id){
+  const r=DATA.find(x=>x.id===id);if(!r)return;openId=id;
+  const c=CRM[id]||{};
+  const sites=r.sites.map(s=>`<li><b>${esc(s.n2||r.name)}</b><br>${esc(s.addr)}, ${esc(s.city)} ${esc(r.state)} ${esc(s.zip)}<br><span class="ph">${esc(s.phone)}</span>${/^https:\/\//.test(s.web)?` · <a href="${esc(s.web)}" target="_blank" rel="noopener">${esc(s.web.replace(/^https:\/\/(www\.)?/,''))}</a>`:''}</li>`).join('');
+  let uc;
+  if(r.ucc!=='searched') uc=`<p class="sub">${esc(r.state==='IN'?'Indiana':'Ohio')} UCC records haven't been searched yet.</p>`;
+  else if(!r.filings.length) uc=`<p class="sub">No filings found under “${esc(r.searchTerm)}”. The legal entity name may differ; search the state site by the owner's LLC name.</p>`;
+  else uc=`<p class="sub">Searched as “${esc(r.searchTerm)}”. ${r.filings.length} filing${r.filings.length>1?'s':''}, newest first.</p><div class="scroll"><table class="ftab stack"><thead><tr><th>Filed</th><th>Lender (secured party)</th><th>Type</th><th>Debtor on filing</th><th>Status</th></tr></thead><tbody>${r.filings.map(f=>`<tr><td class="ph">${esc(f.filed)}</td><td>${esc(f.secured||'—')}</td><td><span class="tag t-${esc(f.type)}">${esc(TYPE[f.type]||f.type)}</span></td><td>${esc(f.debtor)} ${f.exact?'':'<span class="verify">verify</span>'}<div class="sub">${esc(f.no)}</div></td><td>${f.active?'Active':'Lapsed'}</td></tr>`).join('')}</tbody></table></div><p class="sub">Look up any filing number at <a href="https://web.sos.ky.gov/ftucc/search.aspx" target="_blank" rel="noopener">web.sos.ky.gov/ftucc/search.aspx</a>.</p>`;
+  $('panel').innerHTML=`<button class="x" id="close" aria-label="Close">×</button>
+   <h2 id="dTitle">${esc(r.name)}</h2>
+   <div class="kv"><span class="${sigCls(r.signal)}">${esc(r.signal)}</span><span>${esc(r.state)}</span><span>${esc(r.ownType)}</span>${r.setting.length?`<span>${esc(r.setting.join(' · '))}</span>`:''}${r.hospital?'<span>Hospital / VA</span>':''}</div>
+   <h3>Pipeline</h3>
+   <form class="crm" id="crm">
+    <label>Stage<select name="stage">${STAGES.map(s=>`<option${s===(c.stage||'New')?' selected':''}>${esc(s)}</option>`).join('')}</select></label>
+    <label>Contact name<input type="text" name="contact" value="${esc(c.contact||'')}"></label>
+    <label>Assigned to<input type="text" name="owner" value="${esc(c.owner||'')}"></label>
+    <label>Next follow-up<input type="date" name="next" value="${esc(c.next||'')}"></label>
+    <label class="full">Notes<textarea name="notes">${esc(c.notes||'')}</textarea></label>
+    <div class="full"><button class="save" type="submit" id="saveBtn"${store?'':' disabled'}>Save</button><span class="msg" id="msg">${store?(c.updatedAt?'Last saved '+esc(new Date(c.updatedAt).toLocaleString()):'Saved in this browser only.'):'This browser blocks saving.'}</span></div>
+   </form>
+   <h3>UCC filings</h3>${uc}
+   <h3>Locations (${r.sites.length})</h3><ul class="sites">${sites}</ul>
+   ${r.care.length?`<p class="sub">Care types: ${esc(r.care.join('; '))}</p>`:''}`;
+  $('sheet').classList.add('open');$('sheet').setAttribute('aria-hidden','false');$('close').focus();
+  $('close').onclick=closeSheet;
+  $('crm').onsubmit=e=>{e.preventDefault();const fd=new FormData(e.target);CRM[id]={stage:fd.get('stage'),contact:fd.get('contact').trim(),owner:fd.get('owner').trim(),next:fd.get('next'),notes:fd.get('notes'),updatedAt:Date.now()};
+    $('msg').textContent=saveCRM()?'Saved in this browser':'Couldn\u2019t save: this browser blocks storage.';render()};
+}
+function closeSheet(){$('sheet').classList.remove('open');$('sheet').setAttribute('aria-hidden','true');openId=null}
+$('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&openId)closeSheet()});
+$('tablewrap').addEventListener('click',e=>{const tr=e.target.closest('tr.row');if(tr)detail(tr.dataset.id)});
+$('tablewrap').addEventListener('keydown',e=>{const tr=e.target.closest('tr.row');if(tr&&(e.key==='Enter'||e.key===' ')){e.preventDefault();detail(tr.dataset.id)}});
+$('more').onclick=()=>{shown+=100;render()};
+['q','sig','stage','tgt'].forEach(i=>$(i).addEventListener('input',()=>{shown=100;render()}));
+$('states').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;state=b.dataset.s;[...$('states').children].forEach(x=>x.setAttribute('aria-pressed',x===b));shown=100;render()});
+fetch('data.json').then(r=>r.json()).then(d=>{
+  DATA=d.map(r=>Object.assign(r,{_q:(r.name+' '+r.sites.map(s=>s.city+' '+s.n2).join(' ')+' '+r.filings.map(f=>f.secured+' '+f.debtor).join(' ')).toLowerCase()}));
+  figs();render();
+}).catch(()=>{$('count').textContent='Couldn’t load the facility data. Reload the page to try again.'});
+function loadCRM(){try{CRM=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){CRM={};store=false}}
+function saveCRM(){try{localStorage.setItem(KEY,JSON.stringify(CRM));return true}catch(e){return false}}
+loadCRM();
+const csvq=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+$('exp').onclick=()=>{
+  const rows=[['State','Facility','Signal','Stage','Contact','Assigned to','Next follow-up','Notes','Main phone','City','Last saved']];
+  DATA.filter(r=>CRM[r.id]).forEach(r=>{const c=CRM[r.id],s=r.sites[0]||{};rows.push([r.state,r.name,r.signal,c.stage,c.contact,c.owner,c.next,c.notes,s.phone,s.city,c.updatedAt?new Date(c.updatedAt).toISOString():''])});
+  const blob=new Blob([rows.map(r=>r.map(csvq).join(',')).join('\r\n')],{type:'text/csv'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='ucc-pipeline-notes.csv';document.body.appendChild(a);a.click();a.remove();
+  const j=new Blob([JSON.stringify(CRM)],{type:'application/json'});const b=document.createElement('a');b.href=URL.createObjectURL(j);b.download='ucc-pipeline-notes.json';
+  $('expmsg').textContent=Object.keys(CRM).length+' facilities with notes exported.';
+};
+$('bak').onclick=()=>{const j=new Blob([JSON.stringify(CRM)],{type:'application/json'});const b=document.createElement('a');b.href=URL.createObjectURL(j);b.download='ucc-pipeline-backup.json';document.body.appendChild(b);b.click();b.remove()};
+$('imp').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(typeof d!=='object'||Array.isArray(d))throw 0;let n=0;for(const[k,v]of Object.entries(d)){if(v&&typeof v==='object'&&(!CRM[k]||(v.updatedAt||0)>(CRM[k].updatedAt||0))){CRM[k]=v;n++}}saveCRM();render();$('expmsg').textContent=n+' facilities updated from the backup.'}catch(err){$('expmsg').textContent='That file isn\u2019t a pipeline backup.'}e.target.value=''};
+}
+</script>
+</body>
+</html>
